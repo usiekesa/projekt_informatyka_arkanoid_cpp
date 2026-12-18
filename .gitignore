@@ -1,0 +1,7 @@
+*.o
+*.exe
+*.dll
+zapis.txt
+wyniki.txt
+.vscode/
+arial.ttf
