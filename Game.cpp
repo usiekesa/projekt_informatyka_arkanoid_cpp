@@ -219,11 +219,12 @@ void Paletka::draw(sf::RenderTarget& target)
     target.draw(shape);
 }
 
-void GameState::capture(const Paletka& pal, const Pilka& pilka, const std::vector<Stone>& bloki)
+void GameState::capture(const Paletka& pal, const Pilka& pilka, const std::vector<Stone>& bloki, int currentScore)
 {
     paddlePosition = {pal.getX(), pal.getY()};
     ballPosition = {pilka.getX(), pilka.getY()};
     ballVelocity = {pilka.getVx(), pilka.getVy()};
+    score = currentScore;
 
     blocks.clear();
 
@@ -252,6 +253,8 @@ bool GameState::saveToFile(const std::string& filename) const
     {
         file << block.x << " " << block.y << " " << block.hp << "\n";
     }
+
+    file << "SCORE " << score << "\n";
 
     file.close();
     return !file.fail();
@@ -289,10 +292,20 @@ bool GameState::loadFromFile(const std::string& filename)
         loadedBlocks.push_back({x, y, hp});
     }
 
+    // Opcjonalna linia SCORE (zachowuje kompatybilnosc ze starszym zapis.txt)
+    int loadedScore = 0;
+    std::string extraLabel;
+    if (file >> extraLabel)
+    {
+        if (extraLabel != "SCORE" || !(file >> loadedScore) || loadedScore < 0)
+            return false;
+    }
+
     paddlePosition = loadedPaddlePos;
     ballPosition = loadedBallPos;
     ballVelocity = loadedBallVel;
     blocks = std::move(loadedBlocks);
+    score = loadedScore;
 
     return true;
 }
@@ -330,7 +343,7 @@ Game::Game()
 
 void Game::saveCurrentState()
 {
-    savedState.capture(pal, pilka, bloki);
+    savedState.capture(pal, pilka, bloki, score);
     hasSavedState = true;
 }
 
@@ -353,6 +366,7 @@ bool Game::loadSavedState()
         return false;
 
     savedState.apply(pal, pilka, bloki, {ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y});
+    score = savedState.getScore();
     isGameOver = false;
     isPaused = false;
     return true;
@@ -371,6 +385,7 @@ bool Game::loadFromFile(const std::string& filename)
         return false;
 
     tempState.apply(pal, pilka, bloki, {ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y});
+    score = tempState.getScore();
     savedState = std::move(tempState);
     hasSavedState = true;
     isGameOver = false;
@@ -404,6 +419,11 @@ void Game::update(sf::Time dt)
         if (pilka.collideStone(blok))
         {
             blok.trafienie();
+            score += 10;
+            if (blok.isDestroyed())
+            {
+                score += 20;
+            }
             break;
         }
     }
@@ -414,9 +434,15 @@ void Game::update(sf::Time dt)
         }),
         bloki.end()
     );
-    if (pilka.getY() - pilka.getRadius() > HEIGHT)
+
+    if (bloki.empty())
     {
-        std::cout << "MISS! KONIEC GRY\n";
+        std::cout << "WYGRANA! Wynik: " << score << "\n";
+        isGameOver = true;
+    }
+    else if (pilka.getY() - pilka.getRadius() > HEIGHT)
+    {
+        std::cout << "MISS! KONIEC GRY. Wynik: " << score << "\n";
         isGameOver = true;
     }
 }

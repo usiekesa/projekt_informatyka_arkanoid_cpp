@@ -84,17 +84,19 @@ class GameState
         sf::Vector2f ballPosition;
         sf::Vector2f ballVelocity;
         std::vector<BlockData> blocks;
+        int score = 0;
 
     public:
         GameState() = default;
-        GameState(const Paletka& pal, const Pilka& pilka, const std::vector<Stone>& bloki)
+        GameState(const Paletka& pal, const Pilka& pilka, const std::vector<Stone>& bloki, int currentScore = 0)
         {
-            capture(pal, pilka, bloki);
+            capture(pal, pilka, bloki, currentScore);
         }
-        void capture(const Paletka& pal, const Pilka& pilka, const std::vector<Stone>& bloki);
+        void capture(const Paletka& pal, const Pilka& pilka, const std::vector<Stone>& bloki, int currentScore = 0);
         bool saveToFile(const std::string& filename) const;
         bool loadFromFile(const std::string& filename);
         void apply(Paletka& p, Pilka& b, std::vector<Stone>& stones, const sf::Vector2f& blockSize) const;
+        int getScore() const { return score; }
 };
 
 class Game
@@ -113,6 +115,7 @@ class Game
         Pilka pilka;
         std::vector<Stone> bloki;
         GameState savedState;
+        int score = 0;
         bool isGameOver = false;
         bool isPaused = false;
         bool hasSavedState = false;
@@ -126,6 +129,7 @@ class Game
         bool loadSavedState();
         bool saveToFile(const std::string& filename);
         bool loadFromFile(const std::string& filename);
+        int getScore() const { return score; }
         bool getIsGameOver() const { return isGameOver; }
         bool getIsPaused() const { return isPaused; }
 };
