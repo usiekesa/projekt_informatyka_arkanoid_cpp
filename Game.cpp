@@ -41,7 +41,7 @@ void Stone::trafienie()
 
 void Stone::aktualizujKolor()
 {
-    if (m_punktyZycia >= 0 && m_punktyZycia < m_colorLUT.size())
+    if (m_punktyZycia >= 0 && m_punktyZycia < static_cast<int>(m_colorLUT.size()))
     {
         this->setFillColor(m_colorLUT[m_punktyZycia]);
     }
@@ -328,9 +328,39 @@ Game::Game()
     }
 }
 
-bool Game::saveToFile(const std::string& filename)
+void Game::saveCurrentState()
 {
     savedState.capture(pal, pilka, bloki);
+    hasSavedState = true;
+}
+
+void Game::togglePause()
+{
+    if (!isPaused)
+    {
+        saveCurrentState();
+        isPaused = true;
+    }
+    else
+    {
+        isPaused = false;
+    }
+}
+
+bool Game::loadSavedState()
+{
+    if (!hasSavedState)
+        return false;
+
+    savedState.apply(pal, pilka, bloki, {ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y});
+    isGameOver = false;
+    isPaused = false;
+    return true;
+}
+
+bool Game::saveToFile(const std::string& filename)
+{
+    saveCurrentState();
     return savedState.saveToFile(filename);
 }
 
@@ -342,12 +372,17 @@ bool Game::loadFromFile(const std::string& filename)
 
     tempState.apply(pal, pilka, bloki, {ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y});
     savedState = std::move(tempState);
+    hasSavedState = true;
     isGameOver = false;
+    isPaused = false;
     return true;
 }
 
 void Game::update(sf::Time dt)
 {
+    if (isPaused || isGameOver)
+        return;
+
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
     {
         pal.moveLeft();

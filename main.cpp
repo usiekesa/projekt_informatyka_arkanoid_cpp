@@ -11,6 +11,7 @@ class Menu
 {
 private:
     sf::Font font;
+    bool fontLoaded = false;
     std::vector<sf::Text> menu;
     int selectedItem = 0;
 
@@ -20,6 +21,8 @@ public:
     void przesunG();
     void przesunD();
     int getSelectedItem() const { return selectedItem; }
+    bool hasFont() const { return fontLoaded; }
+    const sf::Font& getFont() const { return font; }
     void draw(sf::RenderWindow& window) const;
 };
 
@@ -30,6 +33,7 @@ Menu::Menu(float width, float height)
         std::cerr << "Blad: nie udalo sie wczytac czcionki arial.ttf!\n";
         return;
     }
+    fontLoaded = true;
 
     const std::vector<std::string> opcje = {
         "Nowa gra",
@@ -97,6 +101,46 @@ int main()
     Game game;
     sf::Clock deltaClock;
 
+    sf::RectangleShape pauseOverlay({
+        static_cast<float>(window.getSize().x),
+        static_cast<float>(window.getSize().y)
+    });
+    pauseOverlay.setFillColor(sf::Color(0, 0, 0, 140));
+
+    std::optional<sf::Text> pauseTitle;
+    std::optional<sf::Text> pauseHint;
+    if (menu.hasFont())
+    {
+        pauseTitle.emplace(menu.getFont());
+        pauseTitle->setString("PAUZA");
+        pauseTitle->setCharacterSize(48);
+        pauseTitle->setFillColor(sf::Color::Cyan);
+        pauseTitle->setStyle(sf::Text::Bold);
+        sf::FloatRect titleBounds = pauseTitle->getLocalBounds();
+        pauseTitle->setOrigin({
+            titleBounds.position.x + titleBounds.size.x / 2.f,
+            titleBounds.position.y + titleBounds.size.y / 2.f
+        });
+        pauseTitle->setPosition({
+            static_cast<float>(window.getSize().x) / 2.f,
+            static_cast<float>(window.getSize().y) / 2.f - 30.f
+        });
+
+        pauseHint.emplace(menu.getFont());
+        pauseHint->setString("P - wznow | F9 - cofnij (P) | F5 - zapisz | ESC - menu");
+        pauseHint->setCharacterSize(18);
+        pauseHint->setFillColor(sf::Color::White);
+        sf::FloatRect hintBounds = pauseHint->getLocalBounds();
+        pauseHint->setOrigin({
+            hintBounds.position.x + hintBounds.size.x / 2.f,
+            hintBounds.position.y + hintBounds.size.y / 2.f
+        });
+        pauseHint->setPosition({
+            static_cast<float>(window.getSize().x) / 2.f,
+            static_cast<float>(window.getSize().y) / 2.f + 30.f
+        });
+    }
+
     AppState currentState = AppState::Menu;
 
     while (window.isOpen())
@@ -160,8 +204,26 @@ int main()
                     }
                     else if (keyPressed->scancode == sf::Keyboard::Scancode::P)
                     {
-                        game.saveCurrentState();
-                        std::cout << "Zapisano stan gry w pamieci!\n";
+                        game.togglePause();
+                        if (game.getIsPaused())
+                        {
+                            std::cout << "Pauza - zapisano stan gry w pamieci!\n";
+                        }
+                        else
+                        {
+                            std::cout << "Wznowiono gre.\n";
+                        }
+                    }
+                    else if (keyPressed->scancode == sf::Keyboard::Scancode::F9)
+                    {
+                        if (game.loadSavedState())
+                        {
+                            std::cout << "Przywrocono stan gry z pamieci!\n";
+                        }
+                        else
+                        {
+                            std::cout << "Brak zapisanego stanu w pamieci (wcisnij najpierw P)!\n";
+                        }
                     }
                     else if (keyPressed->scancode == sf::Keyboard::Scancode::F5)
                     {
@@ -207,6 +269,12 @@ int main()
         else if (currentState == AppState::Playing)
         {
             game.render(window);
+            if (game.getIsPaused())
+            {
+                window.draw(pauseOverlay);
+                if (pauseTitle) window.draw(*pauseTitle);
+                if (pauseHint) window.draw(*pauseHint);
+            }
         }
 
         window.display();

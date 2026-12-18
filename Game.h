@@ -114,13 +114,18 @@ class Game
         std::vector<Stone> bloki;
         GameState savedState;
         bool isGameOver = false;
+        bool isPaused = false;
+        bool hasSavedState = false;
 
     public:
         Game();
         void update(sf::Time dt);
         void render(sf::RenderTarget& target);
-        void saveCurrentState() { savedState.capture(pal, pilka, bloki); }
+        void saveCurrentState();
+        void togglePause();
+        bool loadSavedState();
         bool saveToFile(const std::string& filename);
         bool loadFromFile(const std::string& filename);
         bool getIsGameOver() const { return isGameOver; }
+        bool getIsPaused() const { return isPaused; }
 };
