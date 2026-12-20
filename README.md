@@ -11,7 +11,7 @@ Prosty Arkanoid z menu głównym, pauzą, zapisem/odczytem stanu gry oraz listą
 - `main.cpp` – okno gry, klasa `Menu`, maszyna stanów, pętla główna, pauza/HUD i obsługa `wyniki.txt`
 - `Game.h` – deklaracje klas (`Paletka`, `Pilka`, `Stone`, `GameState`, `Game`) i struktury `BlockData`
 - `Game.cpp` – logika gry, kolizje, punktacja oraz zapis/odczyt stanu (`zapis.txt`)
-- `run.bat` – skrypt do kompilacji i uruchomienia programu
+- `run.bat` – skrypt do kompilacji programu (tworzy `sfml-app.exe`; ścieżki w skrypcie trzeba dostosować do własnego komputera)
 
 ## Sterowanie
 - **Menu:** `↑` / `↓` – wybór, `Enter` – zatwierdź
@@ -22,4 +22,4 @@ Prosty Arkanoid z menu głównym, pauzą, zapisem/odczytem stanu gry oraz listą
 - `ESC` – powrót do menu
 
 ## Uruchomienie
-Wrzuć pliki `.dll` z SFML 3.1.0 i `arial.ttf` do folderu z projektem, a potem uruchom `run.bat`. Pliki `zapis.txt` i `wyniki.txt` generują się automatycznie podczas gry.
+Wrzuć pliki `.dll` z SFML 3.1.0 i `arial.ttf` do folderu z projektem, a potem uruchom `run.bat`, który skompiluje program. Następnie uruchom `sfml-app.exe`, który startuje grę. Pliki `zapis.txt` i `wyniki.txt` generują się automatycznie podczas gry.
